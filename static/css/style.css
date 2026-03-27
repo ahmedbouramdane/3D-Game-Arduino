@@ -1,0 +1,155 @@
+body {
+    margin: 0;
+    overflow: hidden;
+    font-family: 'Arial', sans-serif;
+}
+#ui {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    background: rgba(0,0,0,0.6);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 12px;
+    backdrop-filter: blur(5px);
+    z-index: 100;
+    font-weight: bold;
+    border-left: 5px solid #ff5500;
+    pointer-events: none;
+}
+#score, #health, #kills {
+    margin: 5px 0;
+}
+#crosshair {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    background: red;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 200;
+    box-shadow: 0 0 0 2px white, 0 0 0 4px rgba(0,0,0,0.5);
+    pointer-events: none;
+}
+#minimap-container {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    width: 200px;
+    height: 200px;
+    background: rgba(0,0,0,0.7);
+    border-radius: 12px;
+    border: 2px solid #ffaa44;
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    overflow: hidden;
+    pointer-events: none;
+}
+canvas#minimap {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+#settings-btn {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    background: #222;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 30px;
+    cursor: pointer;
+    z-index: 300;
+    font-weight: bold;
+    font-family: monospace;
+    box-shadow: 0 2px 8px black;
+}
+#settings-panel {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(30,30,40,0.95);
+    backdrop-filter: blur(12px);
+    padding: 20px;
+    border-radius: 20px;
+    color: white;
+    z-index: 400;
+    width: 260px;
+    border: 1px solid gold;
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+    font-family: monospace;
+    pointer-events: auto;
+}
+.setting-row {
+    display: flex;
+    justify-content: space-between;
+}
+button {
+    background: #ff8800;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: bold;
+}
+#joystick-status {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: black;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-family: monospace;
+    color: lime;
+    z-index: 100;
+}
+#debug-panel {
+    position: absolute;
+    bottom: 20px;
+    left: 120px;
+    background: rgba(0,0,0,0.7);
+    color: #0f0;
+    font-family: monospace;
+    font-size: 12px;
+    padding: 8px;
+    border-radius: 8px;
+    z-index: 300;
+    pointer-events: none;
+}
+
+/* Crosshair at 33% from bottom */
+#crosshair {
+    position: absolute;
+    top: 67%;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    background: red;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 200;
+    box-shadow: 0 0 0 2px white, 0 0 0 4px rgba(0,0,0,0.5);
+    pointer-events: none;
+}
+
+/* Developer credit */
+#credit {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    color: rgba(255,255,255,0.7);
+    font-size: 12px;
+    font-family: monospace;
+    background: rgba(0,0,0,0.5);
+    padding: 5px 10px;
+    border-radius: 8px;
+    z-index: 300;
+    pointer-events: none;
+}

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Lydex City Survival</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+<body>
+    <div id="hud">
+        <h1>LYDEX SURVIVAL</h1>
+        <p>Zombies: <span id="z-count">0</span></p>
+    </div>
+    <div id="crosshair"></div>
+    <div id="minimap"><div id="player-dot"></div></div>
+
+    <script type="module" src="/static/js/main.js"></script>
+</body>
+</html>
