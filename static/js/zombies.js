@@ -1,18 +1,30 @@
 import * as THREE from "three";
-import { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
 
 export class Zombie {
   constructor(scene, x, z) {
-    const variant = Math.floor(Math.random() * 3);
-    this.health = 70 + Math.random() * 20;
+    const typeRoll = Math.random();
+    this.type = typeRoll < 0.12 ? "spitter" : typeRoll < 0.45 ? "runner" : typeRoll < 0.75 ? "brute" : "walker";
+    const typeConfigs = {
+      walker: { health: 70 + Math.random() * 20, speed: 0.6 + Math.random() * 0.4, scale: 1.0, color: 0x8b3a2b },
+      runner: { health: 50 + Math.random() * 15, speed: 1.1 + Math.random() * 0.5, scale: 0.95, color: 0xc54a2b },
+      brute: { health: 120 + Math.random() * 40, speed: 0.35 + Math.random() * 0.15, scale: 1.3, color: 0x5f2a1a },
+      spitter: { health: 55 + Math.random() * 18, speed: 0.5 + Math.random() * 0.2, scale: 0.9, color: 0x5c8a4d },
+    };
+    const config = typeConfigs[this.type];
+    this.health = config.health;
     this.maxHealth = this.health;
-    this.speed = 0.6 + Math.random() * 0.4;
-    this.hasWeapon = Math.random() > 0.7;
+    this.speed = config.speed;
+    this.scale = config.scale;
+    this.skinColor = config.color;
+    this.hasWeapon = this.type === "brute" ? Math.random() > 0.6 : Math.random() > 0.76;
+    this.spitCooldown = 0;
+    this.spitRate = 2.2;
+    this.attackCooldown = 0;
 
     const skinColors = [0xbc9a6c, 0xab8a5c, 0x9c7a4c];
     const clothColors = [0x8b3a2b, 0x7a2e1a, 0x5a2a1a, 0x4a2a1a];
     const pantsColors = [0x4a2a1a, 0x3a2a1a, 0x2a2a2a];
-    this.skinColor = skinColors[Math.floor(Math.random() * skinColors.length)];
+    this.skinColor = this.skinColor || skinColors[Math.floor(Math.random() * skinColors.length)];
     this.clothColor =
       clothColors[Math.floor(Math.random() * clothColors.length)];
     this.pantsColor =
@@ -21,6 +33,7 @@ export class Zombie {
 
     const group = new THREE.Group();
     group.position.set(x, 0, z);
+    group.scale.set(this.scale, this.scale, this.scale);
 
     // Torso
     const torsoGeo = new THREE.BoxGeometry(0.7, 1.2, 0.5);
@@ -181,31 +194,22 @@ export class Zombie {
 
     scene.add(group);
 
-    // Health bar (CSS2D)
-    const div = document.createElement("div");
-    div.style.backgroundColor = "rgba(0,0,0,0.7)";
-    div.style.padding = "2px 6px";
-    div.style.borderRadius = "12px";
-    div.style.fontSize = "12px";
-    div.style.fontWeight = "bold";
-    div.style.color = "white";
-    div.style.width = "70px";
-    div.style.textAlign = "center";
-    div.style.border = "1px solid red";
-    const bar = document.createElement("div");
-    bar.style.height = "6px";
-    bar.style.backgroundColor = "#ff3333";
-    bar.style.width = "100%";
-    bar.style.borderRadius = "3px";
-    div.appendChild(bar);
-    const label = new CSS2DObject(div);
-    label.position.copy(group.position);
-    label.position.y += 1.7;
-    scene.add(label);
+    this.barElement = document.createElement('div');
+    this.barElement.style.position = 'absolute';
+    this.barElement.style.width = '50px';
+    this.barElement.style.height = '6px';
+    this.barElement.style.backgroundColor = 'red';
+    this.barElement.style.border = '1px solid black';
+    this.barElement.style.zIndex = '1000';
+    this.barElement.style.pointerEvents = 'none';
+    this.barInner = document.createElement('div');
+    this.barInner.style.height = '100%';
+    this.barInner.style.backgroundColor = 'green';
+    this.barInner.style.width = '100%';
+    this.barElement.appendChild(this.barInner);
+    document.body.appendChild(this.barElement);
 
     this.mesh = group;
-    this.label = label;
-    this.barElement = bar;
   }
 
   update(delta, playerPos) {
@@ -222,18 +226,58 @@ export class Zombie {
     );
     this.mesh.rotation.y = angle;
 
-    this.label.position.copy(this.mesh.position);
-    this.label.position.y += 1.7;
-
     const dist = this.mesh.position.distanceTo(playerPos);
-    if (dist < 1.2) return true;
-    return false;
+
+    let attack = { meleeHit: false, spitDamage: 0 };
+    if (dist < 1.5 && this.attackCooldown <= 0) {
+      attack.meleeHit = true;
+      this.attackCooldown = 1.0; // 1 second cooldown
+    } else {
+      this.attackCooldown -= delta;
+    }
+
+    if (this.type === "spitter") {
+      this.spitCooldown -= delta;
+      if (dist > 3 && dist < 15 && this.spitCooldown <= 0) {
+        this.spitCooldown = this.spitRate;
+        attack.spitDamage = 10;
+      }
+    }
+
+    return attack;
+  }
+
+  updateHealthBar(camera) {
+    if (!this.barElement) return;
+    if (this.health <= 0) {
+      this.barElement.style.display = 'none';
+      return;
+    }
+    const vector = new THREE.Vector3();
+    vector.copy(this.mesh.position);
+    vector.y += 2; // above head
+    vector.project(camera);
+    const x = (vector.x * 0.5 + 0.5) * window.innerWidth;
+    const y = (-vector.y * 0.5 + 0.5) * window.innerHeight;
+    this.barElement.style.left = `${x - 25}px`; // center
+    this.barElement.style.top = `${y - 10}px`;
+    // Hide if behind camera or out of screen
+    if (vector.z > 1 || x < -50 || x > window.innerWidth + 50 || y < -10 || y > window.innerHeight + 10) {
+      this.barElement.style.display = 'none';
+    } else {
+      this.barElement.style.display = 'block';
+    }
   }
 
   damage(amount) {
     this.health -= amount;
-    const percent = this.health / this.maxHealth;
-    this.barElement.style.width = `${Math.max(0, percent * 100)}%`;
+    if (this.health <= 0) {
+      if (this.barElement) this.barElement.style.display = 'none';
+    }
+    const percent = Math.max(0, this.health / this.maxHealth);
+    if (this.barInner) {
+      this.barInner.style.width = `${percent * 100}%`;
+    }
     return this.health <= 0;
   }
 }
